@@ -141,7 +141,7 @@ Trois modes, des styles de sortie qui durent toute la session et se choisissent 
 - Le compteur « dose n/3 » écrit par Claude et la bande du mod peuvent se décaler d'une réponse. Le compteur écrit fait foi.
 - Le carnet n'existe qu'avec le mod. Servie par le skill `dose`, une dose dure ne garde rien.
 - La séquelle n'est lue que sur la dernière réponse d'une dose dure. Si Claude oublie la ligne « Séquelle : », rien n'est gardé.
-- Les quatorze tests du dépôt vérifient la consigne envoyée à Claude, pas ce que Claude écrit ensuite.
+- Les quinze tests du dépôt vérifient la consigne envoyée à Claude, pas ce que Claude écrit ensuite.
 
 </details>
 

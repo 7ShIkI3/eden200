@@ -208,6 +208,30 @@ test('le pilotage prend son objectif dans la suite de la commande', async ($, on
   expect(servie.context?.[0]).toContain('Un seul objectif compte : finir la migration.')
 })
 
+test('un alias vaut le nom : « fabrique » marque ses inventions, « focus » garde son objectif', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'eden' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  // La règle des inventions suit la substance, quel que soit le mot tapé.
+  const parNom = await $.command.run(eden('invention'))
+  const parAlias = await $.command.run(eden('fabrique'))
+  expect(parNom.context?.[0]).toContain('ne se glisse jamais dans un fait')
+  expect(parAlias.context?.[0]).toBe(parNom.context?.[0])
+
+  // En dose dure, la suite de « focus » reste l'objectif : ce n'est pas une graine.
+  const focus = await $.command.run(eden('focus dur finir la migration'))
+  expect(focus.context?.[0]).toContain('Un seul objectif compte : finir la migration.')
+  expect(focus.context?.[0]).not.toContain('Graine : « finir »')
+
+  // Un mot qui n'est pas une intensité n'en devient pas une : il reste dans l'objectif.
+  const piege = await $.command.run(eden('pilotage constructor propre'))
+  expect(piege.text).toBe("Éden 200 : Pilotage d'activations, pour 3 réponses. /eden ajeun pour arrêter.")
+  expect(piege.context?.[0]).toContain('Un seul objectif compte : constructor propre.')
+  expect(piege.context?.[0]).not.toContain('undefined')
+})
+
 test('/eden delire sert la dose dure : inventions marquées et séquelle demandée', async ($, on) => {
   on('command.register', () => ({ value: { command: 'eden' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
