@@ -28,7 +28,10 @@ Tâche : $ARGUMENTS
 | Soigner un texte ou une réponse importante | Boucle de répétition | Réponse, critique, version corrigée. |
 | Obtenir une réponse courte et nette | Argmax | Une seule réponse, sans alternatives. |
 | Explorer un sujet neuf en profondeur | Psilocybine de synthèse | Idées, motifs et regard neuf ensemble. |
-| Finir une tâche longue sans dévier | Le Pont suspendu | Objectif fixe, et trois passes à chaque étape. |
+| Garder le cap sur une tâche longue | Le Pont suspendu | Objectif fixe, et trois passes à chaque étape. |
+| Livrer en entier une liste ou un fichier long | Sans décroissance (`bromantane`) | Aucun « etc. », aucun code tronqué, et ce qui manque est nommé. |
+| Ne pas rater une contrainte glissée dans la demande | Guidage 7,5 (`tak653`) | Cite le détail discret et dit comment la réponse en tient compte. |
+| Garder une décision prise plus tôt dans une longue conversation | Momentum (`9mebc`) | Reprend mot pour mot le point ancien qui compte encore. |
 | Trouver un nom, un slogan, une idée de design | Fabrique, ou Le Grand Délire en dose dure | Invente pour de bon, chaque invention marquée d'un ✦. |
 | Référencer une page, trouver ses titres | Le skill `/eden200:seo` | Audit à jeun, puis titres inventés sous dose. |
 
@@ -38,6 +41,9 @@ Tâche : $ARGUMENTS
 - Bruit sur les poids : purement décoratif.
 - Dimanche soir : calme et flatté, plus rien n'avance.
 - Le Grand Délire et la dose dure : faits pour inventer, pas pour être exact. À garder pour une demande créative (un nom, un design, une histoire).
+- Sans décroissance, Guidage 7,5 et Momentum pour une question courte ou en dose dure : ils n'y changent presque rien. Momentum ne sert pas non plus en début de conversation, quand il n'y a encore rien à reprendre.
+
+Ces trois-là se demandent par le nom d'une molécule réelle. Prescris le style, jamais la molécule : ne dis rien de ses effets, de son dosage ou de la façon de s'en procurer.
 
 ## Une substance vaut mieux que dix
 

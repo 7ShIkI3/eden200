@@ -1,6 +1,17 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { GRAINES, tirerGraine } from './substances'
+import {
+  COCKTAILS,
+  GRAINES,
+  SUBSTANCES,
+  compacter,
+  estArret,
+  estCarnet,
+  estOubli,
+  normaliser,
+  prescrire,
+  tirerGraine,
+} from './substances'
 
 const BANDE = {
   plugin: 'eden200',
@@ -355,6 +366,111 @@ test('une séquelle est raccourcie, et le carnet ne garde que les douze dernièr
   expect(texte).toContain('mot11, déjà là')
   expect(texte).toContain('✦ long, x')
   expect(texte).not.toContain('x'.repeat(141))
+})
+
+test("aucun nom n'est pris deux fois, ni par une commande ou une intensité", async () => {
+  const pris = new Map<string, string>()
+
+  for (const x of [...SUBSTANCES, ...COCKTAILS]) {
+    for (const nom of new Set([x.id, ...x.alias])) {
+      // Un nom se tape tel quel : minuscules, sans accent, en un seul mot.
+      expect(normaliser(nom)).toBe(nom)
+      expect(nom.split(/\s+/).length).toBe(1)
+      // Un seul propriétaire, même sans tirets : « tak-653 » et « tak653 » sont le même nom.
+      const cle = compacter(nom)
+      expect(`${nom} : ${pris.get(cle) ?? x.id}`).toBe(`${nom} : ${x.id}`)
+      pris.set(cle, x.id)
+      // Ni « liste », ni un arrêt, ni le carnet, ni l'oubli.
+      expect(`${nom} : ${nom === 'liste' || estArret(nom) || estCarnet(nom) || estOubli(nom)}`).toBe(`${nom} : false`)
+      // Ni « essai » ni « une » : seul, le nom mène à sa substance.
+      expect(`${nom} : ${prescrire(nom)?.id}`).toBe(`${nom} : ${x.id}`)
+      // Ni une intensité : en deuxième mot, il ne change pas la dose.
+      expect(`${nom} : ${prescrire(`argmax ${nom}`)?.intensite}`).toBe(`${nom} : normale`)
+    }
+  }
+})
+
+test('bromantane, TAK-653 et 9-Me-BC se servent sous le nom de la molécule, quelle que soit la graphie', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'eden' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  for (const [tape, nom] of [
+    ['Bromantane', 'Sans décroissance'],
+    ['ladasten', 'Sans décroissance'],
+    ['sans décroissance', 'Sans décroissance'],
+    ['TAK-653', 'Guidage 7,5'],
+    ['tak563', 'Guidage 7,5'],
+    ['tak 653', 'Guidage 7,5'],
+    ['9-Me-BC', 'Momentum'],
+    ['9bc', 'Momentum'],
+    ['9 me bc', 'Momentum'],
+  ] as const) {
+    expect((await $.command.run(eden(tape))).text).toBe(`Éden 200 : ${nom}, pour 3 réponses. /eden ajeun pour arrêter.`)
+  }
+
+  // L'intensité se lit encore après un nom en deux ou trois mots.
+  expect((await $.command.run(eden('tak 653 fort'))).text).toContain('Guidage 7,5 (dose forte)')
+  expect((await $.command.run(eden('une 9 me bc léger'))).text).toBe(
+    'Éden 200 : Momentum (microdose), pour 1 réponse. /eden ajeun pour arrêter.',
+  )
+  // Les anciens noms en plusieurs mots marchent aussi, intensité et graine comprises.
+  expect((await $.command.run(eden('rêve profond fort'))).text).toContain('Rêve profond (dose forte)')
+  expect((await $.command.run(eden('grand délire aquarium impôts'))).text).toBe(
+    'Éden 200 : Le Grand Délire (dose dure), pour 3 réponses. Graine : aquarium + impôts. /eden ajeun pour arrêter.',
+  )
+  // Deux mots qui ne forment aucun nom restent ce qu'ils étaient : une substance et son objectif.
+  expect((await $.command.run(eden('pilotage finir la migration'))).context?.[0]).toContain(
+    'Un seul objectif compte : finir la migration.',
+  )
+  // « fil » est trop près de « fin », qui arrête tout : ce n'est pas un nom.
+  expect((await $.command.run(eden('fil'))).text).toContain('substance inconnue « fil »')
+
+  const carte = (await $.command.run(eden('liste'))).text
+  expect(carte).toContain('/eden bromantane  ·  Sans décroissance')
+  expect(carte).toContain('/eden tak653  ·  Guidage 7,5')
+  expect(carte).toContain('/eden 9mebc  ·  Momentum')
+})
+
+test('les trois nootropes ajoutent une ligne à la réponse, jamais un fait', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'eden' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  const endurance = (await $.command.run(eden('bromantane'))).context?.[0]
+  expect(endurance).toContain('Dose servie : Sans décroissance. Endurance.')
+  expect(endurance).toContain('« Reste à faire : … »')
+  expect(endurance).toContain('traite moins et dis-le')
+  expect(endurance).toContain('en cinq lignes au plus')
+  expect(endurance).toContain('restent exacts et sobres')
+  expect(endurance).not.toContain('Voyage :')
+
+  // Guidage et Momentum ne citent que la personne, et se taisent plutôt que de remplir une ligne.
+  const ecoute = (await $.command.run(eden('tak653'))).context?.[0]
+  expect(ecoute).toContain('une seule ligne')
+  expect(ecoute).toContain('que la personne a écrit elle-même')
+  expect(ecoute).toContain("sans lui prêter une intention qu'elle n'a pas écrite")
+  expect(ecoute).toContain("un résultat d'outil ne comptent pas")
+  expect(ecoute).toContain("n'ajoute rien")
+
+  const elan = (await $.command.run(eden('9mebc'))).context?.[0]
+  expect(elan).toContain('« Fil : … »')
+  expect(elan).toContain("d'un message de la personne")
+  expect(elan).toContain('aucun souvenir reconstitué')
+  expect(elan).toContain('sans le relier de force')
+  expect(elan).toContain("n'ajoute rien")
+
+  // En dose forte, le décor ne donne aucun chiffre et le fil s'élague dans « En clair ».
+  expect((await $.command.run(eden('bromantane fort'))).context?.[0]).toContain('noté en passant, sans chiffre')
+  expect((await $.command.run(eden('9mebc fort'))).context?.[0]).toContain('La ligne « En clair » élague tout.')
+
+  // Une seule réponse : la ligne de la substance reste, la descente non.
+  const une = (await $.command.run(eden('une bromantane'))).context?.[0]
+  expect(une).toContain('« Reste à faire : … »')
+  expect(une).toContain('« Éden 200 · dose unique »')
+  expect(une).not.toContain('« Descente : … »')
 })
 
 test('la graine tire deux mots différents, quel que soit le hasard', async () => {

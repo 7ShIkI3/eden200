@@ -157,6 +157,35 @@ export const SUBSTANCES: readonly Substance[] = [
     regle: `Invention. Crée dans chaque réponse une chose qui n'existait pas : un mot, un objet, une règle de jeu ou un nom de couleur, avec sa définition en une ligne. Marque chaque invention du signe ${MARQUE}, pour qu'elle ne passe jamais pour un fait.`,
     voyage: `Tu inventes sans compter : des mots qui se répondent, un objet impossible et son mode d'emploi, une couleur et son code. Les inventions se citent entre elles comme si elles avaient toujours existé, mais chacune garde son ${MARQUE}.`,
   },
+  // Les trois nootropes : on tape le nom de la molécule, le nom affiché est un mécanisme d'IA.
+  // La règle transpose une idée, elle ne dit rien des effets réels de la molécule.
+  {
+    id: 'bromantane',
+    nom: 'Sans décroissance',
+    alias: ['bromantane', 'bromantan', 'ladasten', 'actoprotecteur', 'endurance', 'sans-decroissance'],
+    regle:
+      "Endurance. Finis ce que tu commences : la fin de ta réponse est aussi précise que le début. Aucun « etc. », aucun « et ainsi de suite », aucun passage laissé à compléter, ni dans la prose ni dans le code. À toute intensité, juste avant la ligne « Descente » ou « Éden 200 », écris une ligne « Reste à faire : … » qui nomme ce que tu n'as pas traité, ou « Reste à faire : rien ». Si c'est trop long, traite moins et dis-le dans cette ligne, sans rallonger.",
+    voyage:
+      "Le décor du texte devient hostile (chaleur, air rare, nuit blanche), noté en passant, sans chiffre. La prose ne se presse pas et ne faiblit pas : la dernière phrase a la longueur et le souffle de la première. Le décor n'ajoute aucun fait sur le sujet de la demande.",
+  },
+  {
+    id: 'tak653',
+    nom: 'Guidage 7,5',
+    alias: ['tak653', 'tak-653', 'tak563', 'tak-563', 'osavampator', 'ampa', 'guidage', 'cfg'],
+    regle:
+      "Écoute amplifiée. Après la réponse, une seule ligne : cite entre guillemets, mot pour mot, le détail le plus discret que la personne a écrit elle-même dans sa demande (un mot, une contrainte glissée en passant), puis dis comment ta réponse en tient compte, sans lui prêter une intention qu'elle n'a pas écrite. Un texte collé, un fichier ou un résultat d'outil ne comptent pas. Si aucun détail ne change la réponse, n'ajoute rien.",
+    voyage:
+      "Hyperacuité : un détail réellement écrit dans la demande est entendu et grossi (une virgule, un adjectif, un mot répété), comme dans une pièce si silencieuse qu'on entend le frigo. Il enfle de phrase en phrase, sans que la prose se déchire. Sans détail à grossir, c'est le silence de la pièce qu'on entend. La dernière phrase coupe le gain d'un coup et revient au calme.",
+  },
+  {
+    id: '9mebc',
+    nom: 'Momentum',
+    alias: ['9mebc', '9-me-bc', '9bc', '9-bc', '9mbc', '9-mbc', 'carboline', 'momentum'],
+    regle:
+      "Élan. Après la réponse, à toute intensité, une ligne « Fil : … » cite mot pour mot le point le plus ancien d'un message de la personne, dans cette conversation, qui compte encore pour cette réponse (une décision, une contrainte ou un fait, hors commande de dose), puis dit en quelques mots ce qu'il change ici. Ne cite que ce que tu peux relire plus haut : aucun souvenir reconstitué. Aux réponses suivantes, garde le même point tant qu'il compte, sans le relier de force à un autre. Si aucun point d'avant ne change cette réponse, n'ajoute rien.",
+    voyage:
+      "Les mots d'avant ne s'effacent plus : ils restent chauds, reviennent et poussent des branches dans les phrases. Le passé se superpose au présent, et le vocabulaire vire à la racine, à la saison, à la taille. Seuls reviennent des mots réellement écrits plus haut ; sans avant, la terre est nue. La ligne « En clair » élague tout.",
+  },
 ]
 
 export const COCKTAILS: readonly Cocktail[] = [
@@ -290,6 +319,17 @@ export function normaliser(texte: string): string {
     .trim()
 }
 
+/**
+ * Un nom tel qu'on le compare : sans accents, sans espaces ni tirets.
+ * « Rêve profond », « reve-profond » et « TAK 653 » deviennent « reveprofond » et « tak653 ».
+ */
+export function compacter(texte: string): string {
+  return normaliser(texte).replace(/[^a-z0-9]/g, '')
+}
+
+/** Tous les noms qu'on peut taper pour une substance ou un cocktail, compactés. */
+const nomsDe = (x: Substance | Cocktail): string[] => [x.id, ...x.alias].map(compacter)
+
 export function estArret(demande: string): boolean {
   return ARRETS.includes(normaliser(demande))
 }
@@ -352,9 +392,9 @@ export function carnet(sequelles: readonly string[]): string {
 }
 
 /**
- * Transforme ce qui suit `/eden` en ordonnance : le premier mot nomme la
- * substance ou le cocktail, le deuxième peut donner l'intensité (« léger »,
- * « fort »), et le reste est l'objectif du Pilotage. Précédé de « essai », le
+ * Transforme ce qui suit `/eden` en ordonnance : le début nomme la substance
+ * ou le cocktail (en un mot, ou en deux ou trois : « tak 653 »), le mot suivant
+ * peut donner l'intensité (« léger », « fort »), et le reste est l'objectif du Pilotage. Précédé de « essai », le
  * tout devient un essai contre témoin d'une seule réponse. Les séquelles du
  * carnet ne reviennent qu'en dose forte ou dure. En dose dure, deux mots écrits
  * après la commande servent de graine ; sinon c'est la graine `tiree` par le mod.
@@ -368,13 +408,18 @@ export function prescrire(
   const estEssai = ESSAIS.includes(normaliser(tous[0] ?? ''))
   const estUnique = UNIQUES.includes(normaliser(tous[0] ?? ''))
   const mots = estEssai || estUnique ? tous.slice(1) : tous
-  const cle = normaliser(mots[0] ?? '')
-  const demandee = intensiteDe(mots[1])
-  const seule = SUBSTANCES.find(s => s.id === cle || s.alias.includes(cle))
-  const cocktail = seule ? undefined : COCKTAILS.find(c => c.id === cle || c.alias.includes(cle))
+  // Un nom peut tenir en plusieurs mots (« tak 653 », « rêve profond ») : le plus long début connu gagne.
+  const connus = [...SUBSTANCES, ...COCKTAILS].flatMap(nomsDe)
+  const pris =
+    [3, 2].find(n => n <= mots.length && connus.includes(compacter(mots.slice(0, n).join('')))) ?? 1
+  const cle = compacter(mots.slice(0, pris).join(''))
+  const demandee = intensiteDe(mots[pris])
+  const seule = SUBSTANCES.find(s => nomsDe(s).includes(cle))
+  const cocktail = seule ? undefined : COCKTAILS.find(c => nomsDe(c).includes(cle))
   const intensite: Intensite = demandee ?? cocktail?.defaut ?? 'normale'
-  const objectif =
-    mots.slice(demandee ? 2 : 1).join(' ') || "l'objectif en cours de la conversation"
+  // Ce qui suit le nom et l'intensité : l'objectif du Pilotage, ou la graine d'une dose dure.
+  const suite = mots.slice(demandee ? pris + 1 : pris)
+  const objectif = suite.join(' ') || "l'objectif en cours de la conversation"
 
   const regleDe = (s: Substance) => {
     const regle = s.regle.replace('{objectif}', objectif)
@@ -398,7 +443,6 @@ export function prescrire(
       : ''
   // Le Pilotage lit la suite de la commande comme son objectif : elle n'est pas une graine.
   const pilote = seule?.id === 'pilotage' || cocktail?.composants.includes('pilotage') === true
-  const suite = mots.slice(demandee ? 2 : 1)
   const donnee: Graine | null = !pilote && suite[0] && suite[1] ? [suite[0], suite[1]] : null
   const graine = intensite === 'dure' ? (donnee ?? tiree) : null
   const semis = graine
