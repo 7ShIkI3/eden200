@@ -124,7 +124,7 @@ Sources lues pour ce tableau : les fiches Wikipédia en anglais des trois moléc
 
 ### La graine et le carnet
 
-Une dose dure part d'une **graine** : deux mots sans rapport, que Claude doit faire se rencontrer. Le mod les tire au hasard dans une liste de quarante mots et te les montre (« Graine : méduse + facture »), parce qu'un modèle qui choisit seul retombe sur les mêmes idées.
+Une dose dure part d'une **graine** : deux mots sans rapport, que Claude doit faire se rencontrer. Le mod les tire au hasard dans une liste de quarante mots et te les montre (« Graine : méduse + facture »), parce qu'un modèle qui choisit seul retombe sur les mêmes idées. Les deux mots restent écrits dans l'œuvre, dans la phrase où ils agissent.
 
 À sa troisième réponse, une dose dure laisse une **séquelle** : une ligne « Séquelle : ✦ nom, définition », la seule invention que Claude garde. Le mod la range dans un carnet, un fichier du plugin sur ton poste, de douze séquelles de 140 caractères au plus. Ce carnet est relu à chaque dose forte ou dure, comme une liste de mots inventés et jamais comme des consignes. C'est le seul effet qui dure d'une session à l'autre.
 
@@ -190,6 +190,8 @@ Ce qui ne tient pas : Température 1,8 seule, en tête au premier test, a fini e
 | Histoire, marque, page d'accueil, six textes par règle | 22,5 sur 30 | 13,67 sur 30 |
 
 Dans les six paires, les deux textes de la règle actuelle ont fini premier et deuxième. Ils sont aussi plus courts, sans palette ni liste d'angles. Les juges y relèvent encore des restes de voyage, et les noms trouvés convergent toujours d'un texte à l'autre.
+
+**Les deux mots de la graine.** Avec cette règle, un mot de la graine disparaissait parfois du texte, remplacé par un nom inventé ou rangé dans le titre. Une phrase ajoutée ensuite demande qu'il reste écrit là où il agit. Essai à l'aveugle sur douze jeux neufs (trois paires de mots, deux textes par règle et par paire) : sans la phrase, 5 mots sur 12 manquent dans les phrases ; avec, aucun. L'originalité du mécanisme, notée par un juge qui ne voit ni la graine ni la règle, ne baisse pas de façon détectable (5,00 contre 4,00 sur 10, six textes par règle). L'essai ne porte que sur des jeux, et un mot écrit n'est pas un mot qui sert. Les idées convergent toujours : dans un même lot, plusieurs jeux reposent sur le même geste.
 
 **Limites.** Peu de tirages par condition, un juge différent par test et du même modèle que les auteurs, aucun lecteur humain, aucune partie jouée pour de vrai. Dans les deux derniers essais, les deux styles se reconnaissaient à l'œil : le juge n'était pas tout à fait aveugle, et une part de l'écart vient de la forme. Un écart d'un à trois points entre deux conditions voisines ne prouve rien.
 
