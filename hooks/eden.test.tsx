@@ -268,6 +268,7 @@ test('/eden delire sert la dose dure : inventions marquées et séquelle demand�
   expect(delire.context?.[0]).toContain('hormis la ligne « En clair » de la fin')
   expect(delire.context?.[0]).toContain("repère en silence le classique qu'elle rhabille")
   expect(delire.context?.[0]).toContain("chaque mot de la graine devient quelque chose qu'on fait ou qu'on subit")
+  expect(delire.context?.[0]).toContain("Ce mot reste écrit, au pluriel ou en verbe s'il le faut, dans la phrase où il agit")
   expect(delire.context?.[0]).toContain('le code livré doit fonctionner')
   expect(delire.context?.[0]).toContain('au moins trois inventions de genres différents')
   expect(delire.context?.[0]).toContain("nomme le classique dont l'œuvre est la plus proche")
