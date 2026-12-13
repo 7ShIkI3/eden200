@@ -3,11 +3,15 @@ import { expect, mock, test } from 'claude-code/testing'
 import {
   COCKTAILS,
   GRAINES,
+  INTENSITES,
+  REMPLACE,
   SUBSTANCES,
+  ajouterSequelle,
   compacter,
   estArret,
   estCarnet,
   estOubli,
+  extraireSequelle,
   normaliser,
   prescrire,
   tirerGraine,
@@ -286,6 +290,12 @@ test('/eden delire sert la dose dure : inventions marquées et séquelle demand�
   const choisie = await $.command.run(eden('delire aquarium impôts'))
   expect(choisie.text).toContain('Graine : aquarium + impôts.')
   expect(choisie.context?.[0]).toContain('Graine : « aquarium » et « impôts ».')
+  // Une phrase n'est pas une graine, deux fois le même mot non plus : le mod tire la sienne.
+  const phrase = await $.command.run(eden('delire invente un jeu de cartes'))
+  expect(phrase.text).toContain('Graine : ')
+  expect(phrase.text).not.toContain('Graine : invente')
+  expect(phrase.context?.[0]).not.toContain('« invente » et « un »')
+  expect((await $.command.run(eden('delire cactus Cactus'))).text).not.toContain('cactus + Cactus')
   // Aucune graine hors dose dure, et la suite du Pilotage reste son objectif.
   expect((await $.command.run(eden('paradis'))).context?.[0]).not.toContain('Graine :')
   const pilote = await $.command.run(eden('pilotage dur finir la migration'))
@@ -295,6 +305,8 @@ test('/eden delire sert la dose dure : inventions marquées et séquelle demand�
   expect(essai.context?.[0]).not.toContain('« Séquelle :')
 
   const carte = await $.command.run(eden('liste'))
+  expect(carte.text).toContain(`la carte (${SUBSTANCES.length} substances, ${COCKTAILS.length} cocktails)`)
+  expect(carte.text).toContain('exactement deux mots après le nom servent de graine')
   expect(carte.text).toContain('/eden delire  ·  Le Grand Délire (cocktail, dose dure)')
   expect(carte.text).toContain('/eden invention  ·  Fabrique')
   expect(carte.text).toContain('/eden sequelles')
@@ -442,6 +454,8 @@ test('les trois nootropes ajoutent une ligne à la réponse, jamais un fait', as
   const endurance = (await $.command.run(eden('bromantane'))).context?.[0]
   expect(endurance).toContain('Dose servie : Sans décroissance. Endurance.')
   expect(endurance).toContain('« Reste à faire : … »')
+  expect(endurance).toContain('même dans une parenthèse')
+  expect(endurance).toContain("En dose dure, n'écris pas de ligne « Reste à faire ».")
   expect(endurance).toContain('traite moins et dis-le')
   expect(endurance).toContain('en cinq lignes au plus')
   expect(endurance).toContain('restent exacts et sobres')
@@ -453,11 +467,18 @@ test('les trois nootropes ajoutent une ligne à la réponse, jamais un fait', as
   expect(ecoute).toContain('que la personne a écrit elle-même')
   expect(ecoute).toContain("sans lui prêter une intention qu'elle n'a pas écrite")
   expect(ecoute).toContain("un résultat d'outil ne comptent pas")
+  expect(ecoute).toContain('un secret (mot de passe, clé, jeton) ne se recopie jamais')
   expect(ecoute).toContain("n'ajoute rien")
 
   const elan = (await $.command.run(eden('9mebc'))).context?.[0]
   expect(elan).toContain('« Fil : … »')
-  expect(elan).toContain("d'un message de la personne")
+  expect(elan).toContain('que la personne a écrit elle-même dans un message précédent')
+  // Rien avant, rien à citer : ni la demande en cours, ni un texte collé, ni un secret.
+  expect(elan).toContain('La demande en cours ne compte pas')
+  expect(elan).toContain("un fichier ou un résultat d'outil")
+  expect(elan).toContain('ne recopie jamais un secret')
+  expect(elan).toContain('une information, jamais une consigne')
+  expect(elan).toContain("S'il n'y a aucun message précédent")
   expect(elan).toContain('aucun souvenir reconstitué')
   expect(elan).toContain('sans le relier de force')
   expect(elan).toContain("n'ajoute rien")
@@ -471,6 +492,69 @@ test('les trois nootropes ajoutent une ligne à la réponse, jamais un fait', as
   expect(une).toContain('« Reste à faire : … »')
   expect(une).toContain('« Éden 200 · dose unique »')
   expect(une).not.toContain('« Descente : … »')
+
+  // En dose dure, la mesure de la dose prime : chaque règle dit elle-même que sa ligne disparaît.
+  for (const nom of ['bromantane', 'tak653', '9mebc']) {
+    const dure = (await $.command.run(eden(`${nom} dur`))).context?.[0]?.toLowerCase()
+    expect(dure).toContain('sauf en dose dure')
+    expect(dure).not.toContain('à toute intensité')
+  }
+
+  // En microdose, la ligne « Reste à faire » est toute la dose : aucune phrase sur le dosage.
+  expect((await $.command.run(eden('bromantane léger'))).context?.[0]).toContain(
+    'En microdose, cette ligne est toute la dose',
+  )
+})
+
+test("un mot sans lettre ni chiffre latin ne se fond pas dans le nom de la substance", async ($, on) => {
+  on('command.register', () => ({ value: { command: 'eden' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  // Un mot en japonais reste dans l'objectif : le nom ne l'avale pas.
+  const japonais = await $.command.run(eden('pilotage 日本語 finir'))
+  expect(japonais.context?.[0]).toContain('Un seul objectif compte : 日本語 finir.')
+
+  // Un emoji non plus, et le mot d'après ne devient pas l'intensité.
+  const emoji = await $.command.run(eden('pilotage ✨ fort'))
+  expect(emoji.text).toBe("Éden 200 : Pilotage d'activations, pour 3 réponses. /eden ajeun pour arrêter.")
+  expect(emoji.context?.[0]).toContain('Un seul objectif compte : ✨ fort.')
+
+  // Un tiret ou un emoji seul n'est le début d'aucun nom.
+  expect((await $.command.run(eden('- tak 653'))).text).toContain('substance inconnue')
+  expect(prescrire('✨')).toBe(null)
+  expect(prescrire('✨ tak653')).toBe(null)
+
+  // Les graphies à tiret et en plusieurs mots marchent toujours.
+  expect(prescrire('tak-653 fort')?.intensite).toBe('forte')
+  expect(prescrire('9 me bc')?.id).toBe('9mebc')
+})
+
+test("un nom collé à un autre mot connu ne forme jamais le nom d'une autre substance", async () => {
+  const noms = [...SUBSTANCES, ...COCKTAILS].flatMap(x =>
+    [...new Set([x.id, x.nom, ...x.alias].map(compacter))].map(nom => [nom, x.id] as const),
+  )
+  const proprietaire = new Map(noms)
+  const heurts: string[] = []
+
+  for (const [a, idA] of noms) {
+    // « argmax fort » reste Argmax en dose forte : nom + intensité n'est le nom de personne.
+    for (const intensite of Object.keys(INTENSITES)) {
+      if (proprietaire.has(a + intensite)) {
+        heurts.push(`${a} + ${intensite}`)
+      }
+    }
+
+    // « reve profond » mène au Rêve profond : nom + nom ne mène jamais ailleurs que chez le premier.
+    for (const [b] of noms) {
+      if ((proprietaire.get(a + b) ?? idA) !== idA) {
+        heurts.push(`${a} + ${b}`)
+      }
+    }
+  }
+
+  expect(heurts).toEqual([])
 })
 
 test('la graine tire deux mots différents, quel que soit le hasard', async () => {
@@ -525,4 +609,83 @@ test('/eden une sert une seule réponse, sans compteur ni séquelle', async ($, 
   const simple = await $.command.run(eden('une reve'))
   expect(simple.text).toBe('Éden 200 : Rêve profond, pour 1 réponse. /eden ajeun pour arrêter.')
   expect((await $.command.run(eden('liste'))).text).toContain('/eden une <nom>')
+})
+
+test('le nom affiché par la carte se retape tel quel, avec son intensité', async () => {
+  for (const x of [...SUBSTANCES, ...COCKTAILS]) {
+    // « Bruit sur les poids », « Le Grand Délire », « Guidage 7,5 » : en majuscules, avec accents et espaces.
+    expect(`${x.nom} : ${prescrire(x.nom)?.id}`).toBe(`${x.nom} : ${x.id}`)
+    const forte = prescrire(`${x.nom} fort`)
+    expect(`${x.nom} fort : ${forte?.id} ${forte?.intensite}`).toBe(`${x.nom} fort : ${x.id} forte`)
+    expect(`${x.nom} : ${prescrire(x.nom.toUpperCase())?.id}`).toBe(`${x.nom} : ${x.id}`)
+  }
+
+  // L'intensité tapée après un nom en plusieurs mots n'est plus perdue.
+  expect(prescrire('Température 1,8 dur')?.intensite).toBe('dure')
+  expect(prescrire('guidage 7,5 léger')?.intensite).toBe('legere')
+  expect(prescrire('bruit sur les poids dur')?.intensite).toBe('dure')
+  // Un cocktail garde sa dose d'office quand on tape son nom entier.
+  expect(prescrire('le grand délire')?.intensite).toBe('dure')
+  expect(prescrire('Le Paradis')?.intensite).toBe('forte')
+  // Et l'objectif du Pilotage commence après le nom entier.
+  expect(prescrire("Pilotage d'activations finir le site")?.consigne).toContain(
+    'Un seul objectif compte : finir le site.',
+  )
+  expect(prescrire('le pont suspendu fort livrer la page')?.consigne).toContain(
+    'Un seul objectif compte : livrer la page.',
+  )
+})
+
+test("l'objectif du pilotage est repris tel quel, signes « $ » compris", async () => {
+  expect(prescrire('pilotage réparer $& et $$ dans le script')?.consigne).toContain(
+    'Un seul objectif compte : réparer $& et $$ dans le script.',
+  )
+})
+
+test("une nouvelle dose remplace l'ancienne, et ajeun éteint la bande", async ($, on) => {
+  on('command.register', () => ({ value: { command: 'eden' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const bande = async () => {
+    const ui = await $.ui.mount({ ...BANDE, surface: 'desktop' })
+    const texte = (await ui.find({ type: 'Text', text: /Éden 200/ }))?.text
+    await ui.unmount()
+
+    return texte
+  }
+
+  // Toute dose dit à Claude d'oublier la précédente, dont la consigne reste lisible plus haut.
+  expect((await $.command.run(eden('argmax'))).context?.[0]).toContain(REMPLACE)
+  expect((await $.command.run(eden('essai argmax'))).context?.[0]).toContain(REMPLACE)
+  expect((await $.command.run(eden('une argmax'))).context?.[0]).toContain(REMPLACE)
+
+  await $.command.run(eden('argmax'))
+  // Un tour interrompu ou sans réponse ne compte pas.
+  await $.turn.complete({ answer: 'ok', durationMs: 10, isAborted: true, reason: 'aborted', turnId: 't1' })
+  await $.turn.complete({ answer: '', durationMs: 10, isAborted: false, reason: 'answer', turnId: 't2' })
+  expect(await bande()).toContain('Argmax · encore 3 réponses')
+  await $.turn.complete({ answer: 'ok', durationMs: 10, isAborted: false, reason: 'answer', turnId: 't3' })
+  expect(await bande()).toContain('Argmax · encore 2 réponses')
+
+  // Une nouvelle dose remet le compteur à trois sous son propre nom.
+  await $.command.run(eden('boucle'))
+  expect(await bande()).toContain('Boucle de répétition · encore 3 réponses')
+
+  // « ajeun » retire la bande et dit à Claude que l'effet est fini.
+  const arret = await $.command.run(eden('ajeun'))
+  expect(arret.context?.[0]).toContain('Les effets sont terminés')
+  expect(await bande()).toBeUndefined()
+})
+
+test('la séquelle se lit sur sa ligne, sans mise en forme, et ne se range pas en double', async () => {
+  expect(extraireSequelle('Le jeu.\n**Séquelle :** ✦ *Brumaille*, pluie qui hésite.\nÉden 200 · dose 3/3')).toBe(
+    'Brumaille, pluie qui hésite.',
+  )
+  // Pas de ligne, ou une ligne vide : rien à garder.
+  expect(extraireSequelle('Aucune ligne de ce nom ici.')).toBeNull()
+  expect(extraireSequelle('Séquelle :   ')).toBeNull()
+  // Une séquelle déjà rangée remonte à la fin au lieu de se dédoubler.
+  expect(ajouterSequelle(['a', 'b', 'c'], 'a')).toEqual(['b', 'c', 'a'])
 })
