@@ -7,13 +7,17 @@ Cinq familles. Pour chaque critère, note ce que tu as vu et un état : présent
 | Critère | Où regarder | Ce qui est attendu |
 |---|---|---|
 | Réponse du serveur | Le code de réponse de la page | 200, en HTTPS, sans chaîne de redirections |
-| `robots.txt` | À la racine du site | Existe, ne bloque pas la page, cite le plan du site |
+| `robots.txt` | À la racine de l'hôte (`https://hôte/robots.txt`), jamais dans un sous-dossier | Existe, ne bloque pas la page, cite le plan du site. Si le site vit dans un sous-chemin (une page GitHub Pages de projet, par exemple), un fichier posé dans le dépôt n'est pas lu : note « hors de portée du dépôt », ne le mets pas au plan comme un fichier à ajouter, et dis que le plan du site se déclare alors dans l'outil du moteur de recherche |
 | Plan du site | `sitemap.xml`, ou l'adresse citée dans `robots.txt` | Existe et contient la page |
 | Adresse de référence | `<link rel="canonical">` | Une seule, qui pointe vers la bonne adresse |
 | Indexation | `<meta name="robots">` | Pas de `noindex` par erreur |
 | Langue | L'attribut `lang` de `<html>` | Présent et juste |
 | Mobile | `<meta name="viewport">` | Présent |
 | Poids | La taille du HTML, le nombre de scripts et d'images | À signaler si la page est lourde ; la vitesse réelle demande une mesure |
+| Balises en double | `<title>`, `<meta name="description">`, `<link rel="canonical">`, `<h1>` | Une seule de chacune par page |
+| Ancres internes | Les `href="#id"` de la page | Chacune mène à un `id` présent dans la page |
+| Dimensions des images | `width` et `height` sur chaque `<img>` | Présents, pour que la page ne saute pas au chargement |
+| Langues | `hreflang` | Si le site existe en plusieurs langues : chaque version cite toutes les autres et elle-même |
 
 ## 2. Contenu : la page dit-elle clairement ce qu'elle est ?
 
@@ -31,8 +35,8 @@ Cinq familles. Pour chaque critère, note ce que tu as vu et un état : présent
 
 | Critère | Où regarder | Ce qui est attendu |
 |---|---|---|
-| Schema.org | `<script type="application/ld+json">` | Présent, d'un type qui correspond à la page, et fidèle à ce qu'elle montre |
-| Aperçu de partage | Les balises `og:title`, `og:description`, `og:image`, `og:url` | Présentes, avec une image qui existe |
+| Schema.org | `<script type="application/ld+json">` | Présent, JSON valide, avec `@context` et `@type`, d'un type qui correspond à la page, et fidèle à ce qu'elle montre. Ne promets aucun affichage enrichi : Google ne montre plus les FAQ enrichies que pour quelques sites officiels (santé, administration). Une FAQ fidèle reste utile aux machines qui lisent la page |
+| Aperçu de partage | Les balises `og:title`, `og:description`, `og:image`, `og:url` | Présentes, avec une image qui existe et dont l'adresse est absolue |
 | Carte de partage | `twitter:card` | Présente |
 | Icône | `<link rel="icon">` | Présente |
 
@@ -40,9 +44,9 @@ Cinq familles. Pour chaque critère, note ce que tu as vu et un état : présent
 
 | Critère | Où regarder | Ce qui est attendu |
 |---|---|---|
-| Accès des robots d'IA | `robots.txt` | Pas de blocage involontaire des robots des assistants |
+| Accès des robots d'IA | `robots.txt` | Pas de blocage involontaire. Trois usages à distinguer. Entraînement : `GPTBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended`, `CCBot` ; les bloquer est un choix légitime. Recherche : `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`. Lecture à la demande d'un utilisateur : `ChatGPT-User`, `Claude-User`, `Perplexity-User`. Bloquer ces deux derniers usages retire la page des réponses des assistants. Un `Disallow: /` sous `User-agent: *` les bloque tous. Ces noms changent : relis-les dans la documentation de l'éditeur avant de conseiller un blocage |
 | Lecture sans JavaScript | Le HTML reçu, avant tout script | Le texte important y est déjà |
-| `llms.txt` | À la racine du site | Présent, court, en texte brut, à jour avec la page |
+| `llms.txt` | À la racine de l'hôte, ou à côté de la page pour un site en sous-chemin | Facultatif, et à ne mettre au plan qu'après les familles 1 à 3. Note « présent » ou « absent ». S'il existe : court, en texte brut, à jour avec la page. Ne mets son absence au plan qu'après les défauts des familles 1 à 3 |
 | Réponses directes | Les premiers paragraphes de chaque partie | Une question claire, puis la réponse en une ou deux phrases |
 | Faits datés et sourcés | Le texte | Des chiffres avec leur source et leur date |
 | Aucune consigne cachée | Le HTML, les commentaires, le texte invisible | Rien qui s'adresse aux IA pour leur donner des ordres |
@@ -53,7 +57,6 @@ Cinq familles. Pour chaque critère, note ce que tu as vu et un état : présent
 |---|---|---|
 | Coordonnées | Le texte et les données structurées | Nom, adresse et téléphone identiques partout |
 | Fiches produit | Les données structurées `Product` | Prix, disponibilité et images fidèles à la page |
-| Langues | Les balises `hreflang` | Présentes et réciproques si le site existe en plusieurs langues |
 
 ## Ce que cette grille ne mesure pas
 

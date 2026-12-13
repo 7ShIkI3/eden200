@@ -62,9 +62,9 @@ Elles viennent du mod. Une bande au-dessus de la saisie compte les réponses res
 /eden liste                        la carte (/eden seul fait pareil)
 /eden psilocybine                  une substance ou un cocktail, pour trois réponses
 /eden psilocybine fort             un mot après le nom règle l'intensité
-/eden tak 653                      un nom peut s'écrire en plusieurs mots
+/eden rêve profond fort            le nom affiché se tape aussi, en plusieurs mots
 /eden pilotage finir la migration  la suite de la commande devient l'objectif
-/eden delire aquarium impôts       en dose dure, deux mots donnent la graine
+/eden delire aquarium impôts       en dose dure, exactement deux mots donnent la graine
 /eden essai reve                   une réponse écrite deux fois : à jeun, puis sous dose
 /eden une delire                   une seule réponse sous dose, sans compteur
 /eden sequelles                    affiche le carnet
@@ -112,7 +112,7 @@ Jamais plus d'un cocktail à la fois. Dans un essai, un agent chargé des dix su
 
 ### Les trois nootropes
 
-`bromantane`, `tak653` et `9mebc` portent le nom de molécules réelles, que des gens prennent ou étudient pour mieux travailler. Ici, ce nom n'est qu'un mot de commande : la substance transpose une idée en façon d'écrire, et le plugin ne dit rien des effets, du dosage ou de l'usage de la molécule. Les graphies approchées marchent (`tak 653`, `tak563`, `9 me bc`, `9bc`).
+`bromantane`, `tak653` et `9mebc` portent le nom de molécules réelles, étudiées en laboratoire ou en clinique. Ici, ce nom n'est qu'un mot de commande : la substance transpose une idée en façon d'écrire. Le plugin ne conseille ni dosage ni usage de ces molécules, et Claude n'en donne pas non plus si on le lui demande. Les graphies approchées marchent (`tak 653`, `tak563`, `9 me bc`, `9bc`), et les mêmes substances se demandent sans nom de molécule : `endurance`, `guidage`, `momentum`.
 
 | On tape | Ce qu'est la molécule | L'idée transposée | Le mécanisme d'IA qui donne le nom |
 |---|---|---|---|
@@ -120,11 +120,11 @@ Jamais plus d'un cocktail à la fois. Dans un essai, un agent chargé des dix su
 | `tak653` | Le TAK-653 (osavampator), une molécule expérimentale, en essais cliniques contre la dépression. Elle amplifie un signal déjà présent au récepteur AMPA, presque sans effet propre. | Amplifier ce qui est déjà là, ne rien ajouter. | Le *guidage sans classifieur* amplifie ce que la demande contient déjà ; 7,5 est son réglage par défaut classique dans Stable Diffusion. |
 | `9mebc` | La 9-méthyl-β-carboline (9-Me-BC), une molécule de laboratoire, sans essai chez l'humain. En culture, davantage de neurones dopaminergiques ; chez le rat, un effet sur l'apprentissage qui dépend de la durée du traitement. | Ce qui a été dit plus tôt continue de compter. | Le *momentum* d'un optimiseur garde l'élan de ses pas précédents. |
 
-Sources lues pour ce tableau : les fiches Wikipédia en anglais des trois molécules, la revue d'Oliynyk et Oh sur les actoprotecteurs (2012), les résumés PubMed des études d'origine et les fiches d'essais de ClinicalTrials.gov. Ces trois substances n'ont pas de note au classement de la station : le cobaye du site ne les prend pas.
+Sources lues pour ce tableau : les fiches Wikipédia en anglais des trois molécules, la revue d'Oliynyk et Oh sur les actoprotecteurs (2012), les résumés PubMed des études d'origine et les fiches d'essais de ClinicalTrials.gov. Ces trois substances n'ont pas de note au classement de la station : le barème mesure un voyage, pas une façon de travailler.
 
 ### La graine et le carnet
 
-Une dose dure part d'une **graine** : deux mots sans rapport, que Claude doit faire se rencontrer. Le mod les tire au hasard dans une liste de quarante mots et te les montre (« Graine : méduse + facture »), parce qu'un modèle qui choisit seul retombe sur les mêmes idées.
+Une dose dure part d'une **graine** : deux mots sans rapport, que Claude doit faire se rencontrer. Le mod les tire au hasard dans une liste de quarante mots et te les montre (« Graine : méduse + facture »), parce qu'un modèle qui choisit seul retombe sur les mêmes idées. Les deux mots restent écrits dans l'œuvre, dans la phrase où ils agissent.
 
 À sa troisième réponse, une dose dure laisse une **séquelle** : une ligne « Séquelle : ✦ nom, définition », la seule invention que Claude garde. Le mod la range dans un carnet, un fichier du plugin sur ton poste, de douze séquelles de 140 caractères au plus. Ce carnet est relu à chaque dose forte ou dure, comme une liste de mots inventés et jamais comme des consignes. C'est le seul effet qui dure d'une session à l'autre.
 
@@ -155,7 +155,8 @@ Trois modes, des styles de sortie qui durent toute la session et se choisissent 
 - Le compteur « dose n/3 » écrit par Claude et la bande du mod peuvent se décaler d'une réponse. Le compteur écrit fait foi.
 - Le carnet n'existe qu'avec le mod. Servie par le skill `dose`, une dose dure ne garde rien.
 - La séquelle n'est lue que sur la dernière réponse d'une dose dure. Si Claude oublie la ligne « Séquelle : », rien n'est gardé.
-- Les dix-huit tests du dépôt vérifient la consigne envoyée à Claude, pas ce que Claude écrit ensuite.
+- Les vingt-quatre tests du dépôt vérifient la consigne envoyée à Claude, pas ce que Claude écrit ensuite.
+- Une nouvelle dose remplace l'ancienne : la seconde consigne dit à Claude de ne plus suivre la première. Les tests du mod le vérifient ; aucune longue session réelle ne l'a encore éprouvé.
 
 </details>
 
@@ -190,6 +191,8 @@ Ce qui ne tient pas : Température 1,8 seule, en tête au premier test, a fini e
 
 Dans les six paires, les deux textes de la règle actuelle ont fini premier et deuxième. Ils sont aussi plus courts, sans palette ni liste d'angles. Les juges y relèvent encore des restes de voyage, et les noms trouvés convergent toujours d'un texte à l'autre.
 
+**Les deux mots de la graine.** Avec cette règle, un mot de la graine disparaissait parfois du texte, remplacé par un nom inventé ou rangé dans le titre. Une phrase ajoutée ensuite demande qu'il reste écrit là où il agit. Essai à l'aveugle sur douze jeux neufs (trois paires de mots, deux textes par règle et par paire) : sans la phrase, 5 mots sur 12 manquent dans les phrases ; avec, aucun. L'originalité du mécanisme, notée par un juge qui ne voit ni la graine ni la règle, ne baisse pas de façon détectable (5,00 contre 4,00 sur 10, six textes par règle). L'essai ne porte que sur des jeux, et un mot écrit n'est pas un mot qui sert. Les idées convergent toujours : dans un même lot, plusieurs jeux reposent sur le même geste.
+
 **Limites.** Peu de tirages par condition, un juge différent par test et du même modèle que les auteurs, aucun lecteur humain, aucune partie jouée pour de vrai. Dans les deux derniers essais, les deux styles se reconnaissaient à l'œil : le juge n'était pas tout à fait aveugle, et une part de l'écart vient de la forme. Un écart d'un à trois points entre deux conditions voisines ne prouve rien.
 
 </details>
@@ -207,7 +210,7 @@ Aucun texte ni aucun code de ces projets n'est repris ici, seulement des idées.
 
 </details>
 
-Pour vérifier le plugin : `claude plugin validate ./eden200`, puis `claude plugin test ./eden200`. Licence MIT.
+Pour vérifier le plugin : `claude plugin validate ./eden200`, puis `claude plugin test ./eden200`. `bun scripts/pharmacopee.ts` contrôle que le code (`hooks/substances.ts`) et le skill (`skills/dose/substances.md`) disent les mêmes substances ; avec `--ecrire`, il refait les tableaux du skill à partir du code. Licence MIT.
 
 ## ✦ Le bas de la page est sous dose
 

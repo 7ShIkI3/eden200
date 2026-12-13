@@ -1,8 +1,19 @@
 {
   "name": "eden200",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Éden 200 pour Claude Code : des substances qui changent le style de Claude pendant trois réponses. Un mod (/eden), quatre skills et trois modes.",
-  "author": { "name": "7ShIkI3" },
+  "author": {
+    "name": "7ShIkI3"
+  },
+  "homepage": "https://7shiki3.github.io/eden200-site/",
+  "repository": "https://github.com/7ShIkI3/eden200",
   "license": "MIT",
+  "keywords": [
+    "style",
+    "créativité",
+    "français",
+    "output-style",
+    "seo"
+  ],
   "types": "./types/index.d.ts"
 }
