@@ -156,7 +156,7 @@ Trois modes, des styles de sortie qui durent toute la session et se choisissent 
 - Le carnet n'existe qu'avec le mod. Servie par le skill `dose`, une dose dure ne garde rien.
 - La séquelle n'est lue que sur la dernière réponse d'une dose dure. Si Claude oublie la ligne « Séquelle : », rien n'est gardé.
 - Les vingt-quatre tests du dépôt vérifient la consigne envoyée à Claude, pas ce que Claude écrit ensuite.
-- Une nouvelle dose remplace l'ancienne : la consigne de la première reste dans la conversation, et la seconde dit à Claude de ne plus la suivre.
+- Une nouvelle dose remplace l'ancienne : la seconde consigne dit à Claude de ne plus suivre la première. Les tests du mod le vérifient ; aucune longue session réelle ne l'a encore éprouvé.
 
 </details>
 
