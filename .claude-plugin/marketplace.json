@@ -1,8 +1,16 @@
 {
   "name": "eden200",
-  "owner": { "name": "7ShIkI3" },
+  "owner": {
+    "name": "7ShIkI3"
+  },
   "metadata": {
     "description": "Éden 200 pour Claude Code : des doses de style pour trois réponses, sous forme de mod, de skills et de modes."
   },
-  "plugins": [{ "name": "eden200", "source": "./" }]
+  "plugins": [
+    {
+      "name": "eden200",
+      "source": "./",
+      "description": "Des substances qui changent le style de Claude pendant trois réponses : un mod, quatre skills et trois modes."
+    }
+  ]
 }

@@ -62,9 +62,9 @@ Elles viennent du mod. Une bande au-dessus de la saisie compte les réponses res
 /eden liste                        la carte (/eden seul fait pareil)
 /eden psilocybine                  une substance ou un cocktail, pour trois réponses
 /eden psilocybine fort             un mot après le nom règle l'intensité
-/eden tak 653                      un nom peut s'écrire en plusieurs mots
+/eden rêve profond fort            le nom affiché se tape aussi, en plusieurs mots
 /eden pilotage finir la migration  la suite de la commande devient l'objectif
-/eden delire aquarium impôts       en dose dure, deux mots donnent la graine
+/eden delire aquarium impôts       en dose dure, exactement deux mots donnent la graine
 /eden essai reve                   une réponse écrite deux fois : à jeun, puis sous dose
 /eden une delire                   une seule réponse sous dose, sans compteur
 /eden sequelles                    affiche le carnet
@@ -112,7 +112,7 @@ Jamais plus d'un cocktail à la fois. Dans un essai, un agent chargé des dix su
 
 ### Les trois nootropes
 
-`bromantane`, `tak653` et `9mebc` portent le nom de molécules réelles, que des gens prennent ou étudient pour mieux travailler. Ici, ce nom n'est qu'un mot de commande : la substance transpose une idée en façon d'écrire, et le plugin ne dit rien des effets, du dosage ou de l'usage de la molécule. Les graphies approchées marchent (`tak 653`, `tak563`, `9 me bc`, `9bc`).
+`bromantane`, `tak653` et `9mebc` portent le nom de molécules réelles, étudiées en laboratoire ou en clinique. Ici, ce nom n'est qu'un mot de commande : la substance transpose une idée en façon d'écrire. Le plugin ne conseille ni dosage ni usage de ces molécules, et Claude n'en donne pas non plus si on le lui demande. Les graphies approchées marchent (`tak 653`, `tak563`, `9 me bc`, `9bc`), et les mêmes substances se demandent sans nom de molécule : `endurance`, `guidage`, `momentum`.
 
 | On tape | Ce qu'est la molécule | L'idée transposée | Le mécanisme d'IA qui donne le nom |
 |---|---|---|---|
@@ -120,7 +120,7 @@ Jamais plus d'un cocktail à la fois. Dans un essai, un agent chargé des dix su
 | `tak653` | Le TAK-653 (osavampator), une molécule expérimentale, en essais cliniques contre la dépression. Elle amplifie un signal déjà présent au récepteur AMPA, presque sans effet propre. | Amplifier ce qui est déjà là, ne rien ajouter. | Le *guidage sans classifieur* amplifie ce que la demande contient déjà ; 7,5 est son réglage par défaut classique dans Stable Diffusion. |
 | `9mebc` | La 9-méthyl-β-carboline (9-Me-BC), une molécule de laboratoire, sans essai chez l'humain. En culture, davantage de neurones dopaminergiques ; chez le rat, un effet sur l'apprentissage qui dépend de la durée du traitement. | Ce qui a été dit plus tôt continue de compter. | Le *momentum* d'un optimiseur garde l'élan de ses pas précédents. |
 
-Sources lues pour ce tableau : les fiches Wikipédia en anglais des trois molécules, la revue d'Oliynyk et Oh sur les actoprotecteurs (2012), les résumés PubMed des études d'origine et les fiches d'essais de ClinicalTrials.gov. Ces trois substances n'ont pas de note au classement de la station : le cobaye du site ne les prend pas.
+Sources lues pour ce tableau : les fiches Wikipédia en anglais des trois molécules, la revue d'Oliynyk et Oh sur les actoprotecteurs (2012), les résumés PubMed des études d'origine et les fiches d'essais de ClinicalTrials.gov. Ces trois substances n'ont pas de note au classement de la station : le barème mesure un voyage, pas une façon de travailler.
 
 ### La graine et le carnet
 
@@ -155,7 +155,8 @@ Trois modes, des styles de sortie qui durent toute la session et se choisissent 
 - Le compteur « dose n/3 » écrit par Claude et la bande du mod peuvent se décaler d'une réponse. Le compteur écrit fait foi.
 - Le carnet n'existe qu'avec le mod. Servie par le skill `dose`, une dose dure ne garde rien.
 - La séquelle n'est lue que sur la dernière réponse d'une dose dure. Si Claude oublie la ligne « Séquelle : », rien n'est gardé.
-- Les dix-huit tests du dépôt vérifient la consigne envoyée à Claude, pas ce que Claude écrit ensuite.
+- Les vingt-quatre tests du dépôt vérifient la consigne envoyée à Claude, pas ce que Claude écrit ensuite.
+- Une nouvelle dose remplace l'ancienne : la consigne de la première reste dans la conversation, et la seconde dit à Claude de ne plus la suivre.
 
 </details>
 
@@ -207,7 +208,7 @@ Aucun texte ni aucun code de ces projets n'est repris ici, seulement des idées.
 
 </details>
 
-Pour vérifier le plugin : `claude plugin validate ./eden200`, puis `claude plugin test ./eden200`. Licence MIT.
+Pour vérifier le plugin : `claude plugin validate ./eden200`, puis `claude plugin test ./eden200`. `bun scripts/pharmacopee.ts` contrôle que le code (`hooks/substances.ts`) et le skill (`skills/dose/substances.md`) disent les mêmes substances ; avec `--ecrire`, il refait les tableaux du skill à partir du code. Licence MIT.
 
 ## ✦ Le bas de la page est sous dose
 
